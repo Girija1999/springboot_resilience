@@ -1,0 +1,54 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: order-service
+
+# ===============================
+# RESILIENCE4J CONFIGURATION
+# ===============================
+
+resilience4j:
+
+  circuitbreaker:
+    instances:
+      order-circuit:
+        registerHealthIndicator: true
+
+        # sliding window
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+
+        # Failure threshold
+        failureRateThreshold: 50
+
+        # OPEN -> HALF_OPEN
+        waitDurationInOpenState: 30s
+        permittedNumberOfCallsInHalfOpenState: 3
+
+        # Slow call handling
+        slowCallDurationThreshold: 3s
+        slowCallRateThreshold: 50
+
+        recordExceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - java.io.IOException
+          - java.net.ConnectException
+
+
+# ===============================
+# ACTUATOR CONFIG
+# ===============================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    enable:
+      resilience4j: true
